@@ -1,0 +1,2 @@
+bios/dc/dc_boot.bin|Dreamcast BIOS
+bios/scph5501.bin|PlayStation BIOS

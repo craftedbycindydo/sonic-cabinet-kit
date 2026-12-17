@@ -1,0 +1,13 @@
+collection: Arcade (MAME 2003-Plus)
+shortname: mame
+sort-by: 05
+extensions: zip
+launch: am start
+  -n com.retroarch/.browser.retroactivity.RetroActivityFuture
+  -e ROM {file.path}
+  -e LIBRETRO /data/data/com.retroarch/cores/mame2003_plus_libretro_android.so
+  -e CONFIGFILE /storage/emulated/0/RetroArch/kit/retroarch.cfg
+  -e QUITFOCUS
+  --activity-clear-task
+  --activity-clear-top
+  --activity-no-history

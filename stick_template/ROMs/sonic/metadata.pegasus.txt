@@ -1,0 +1,9 @@
+collection: Sonic Arcade
+shortname: sonic
+sort-by: 00
+extensions: 1up
+launch: am start -n com.arcade/.activity.legal.LegalActivity
+
+game: Sonic Arcade (2 players)
+file: Sonic Arcade.1up
+description: The original Arcade1Up Sonic menu, with two-player games.

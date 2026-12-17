@@ -1,0 +1,13 @@
+collection: Nintendo NES
+shortname: nes
+sort-by: 07
+extensions: nes, fds, unf
+launch: am start
+  -n com.retroarch/.browser.retroactivity.RetroActivityFuture
+  -e ROM {file.path}
+  -e LIBRETRO /data/data/com.retroarch/cores/fceumm_libretro_android.so
+  -e CONFIGFILE /storage/emulated/0/RetroArch/kit/retroarch.cfg
+  -e QUITFOCUS
+  --activity-clear-task
+  --activity-clear-top
+  --activity-no-history

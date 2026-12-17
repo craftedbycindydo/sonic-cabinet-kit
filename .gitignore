@@ -1,0 +1,6 @@
+out/
+*.state
+*.apk
+*.so
+.DS_Store
+._*
