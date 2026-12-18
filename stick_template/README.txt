@@ -1,9 +1,13 @@
-SONIC CABINET KIT 1.1
+SONIC CABINET KIT 1.2
 =====================
 Adds a game menu with lots of systems. Sonic games stay.
 Stick out = normal Sonic menu again.
 
-Have 1.0 already? Skip to UPDATING FROM 1.0 below.
+Have 1.0 or 1.1 already? Skip to UPDATING below.
+
+New in 1.2:
+- Master System and Atari 2600 tabs
+- Fix: game menu now opens after every restart
 
 
 QUICK START (5 steps)
@@ -30,6 +34,7 @@ BUTTONS
 GAME FOLDERS
 ------------
   ROMs/megadrive   Mega Drive / Genesis   .md .bin .gen .smd
+  ROMs/mastersystem Master System         .sms .zip
   ROMs/snes        Super Nintendo         .sfc .smc
   ROMs/nes         NES                    .nes .fds .unf
   ROMs/psx         PlayStation            .cue (+ its .bin) .chd .pbp .m3u
@@ -37,6 +42,7 @@ GAME FOLDERS
   ROMs/gba         Game Boy Advance       .gba
   ROMs/gb          Game Boy / Color       .gb .gbc
   ROMs/sega32x     32X                    .32x
+  ROMs/atari2600   Atari 2600             .a26 .bin
   ROMs/mame        Arcade (MAME 2003-Plus) .zip
   ROMs/mame2010    Arcade (MAME 2010)     .zip
   ROMs/fbneo       Arcade (FBNeo)         .zip .7z
@@ -127,23 +133,25 @@ Edit text files on a computer:
   RetroArch/remaps/<emulator>/<game file name>.rmp   one game
   RetroArch/remaps/<emulator>/<emulator>.rmp         whole system
 - Emulator folders: Genesis Plus GX, Snes9x, FCEUmm, PCSX-ReARMed, Flycast,
-  mGBA, Gambatte, PicoDrive, MAME 2003-Plus, MAME 2010, FinalBurn Neo
+  mGBA, Gambatte, PicoDrive, MAME 2003-Plus, MAME 2010, FinalBurn Neo,
+  Stella 2014
 - Line format:  input_player1_btn_b = "0"
 - Numbers: B=0 Y=1 Select=2 Start=3 Up=4 Down=5 Left=6 Right=7
            A=8 X=9 L=10 R=11 L2=12 R2=13 L3=14 R3=15  off=-1
 - Examples are already in RetroArch/remaps.
 
 
-UPDATING FROM 1.0
------------------
+UPDATING (from 1.0 or 1.1)
+--------------------------
 Your games, saves, BIOS and button changes stay. Don't copy the whole
 kit over your stick (on a Mac, "Replace" on a folder deletes what's in it).
-Copy just these 3 things from the "update-from-1.0" folder:
-1. mame2010_libretro_android.so > into cabinet-kit/cores on the stick
-2. mame2010 folder > into ROMs on the stick
-3. kit.txt > into cabinet-kit on the stick (Replace when asked)
-Then: cabinet ON > plug in the stick > short setup runs by itself
-(no upgrade question this time) > "All set!".
+Open the "update" folder and copy:
+1. SonicUpdate.state > top of the stick (Replace)
+2. The 2 files in "cores" > into cabinet-kit/cores on the stick
+3. kit.txt and arcade.version > into cabinet-kit on the stick (Replace)
+4. The 3 folders in "ROMs" > into ROMs on the stick
+Then: cabinet OFF > plug in the stick > cabinet ON > short setup runs
+by itself (the Sonic menu restarts once) > "All set!".
 - New BIOS or games: just add them any time. No setup needed.
 
 

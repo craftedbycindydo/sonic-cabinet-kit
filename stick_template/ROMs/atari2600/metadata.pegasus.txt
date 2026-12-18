@@ -1,0 +1,13 @@
+collection: Atari 2600
+shortname: atari2600
+sort-by: 10
+extensions: a26, bin
+launch: am start
+  -n com.retroarch/.browser.retroactivity.RetroActivityFuture
+  -e ROM {file.path}
+  -e LIBRETRO /data/data/com.retroarch/cores/stella2014_libretro_android.so
+  -e CONFIGFILE /storage/emulated/0/RetroArch/kit/retroarch.cfg
+  -e QUITFOCUS
+  --activity-clear-task
+  --activity-clear-top
+  --activity-no-history

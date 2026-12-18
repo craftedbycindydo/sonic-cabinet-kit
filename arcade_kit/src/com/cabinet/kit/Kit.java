@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Environment;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 
@@ -151,18 +153,22 @@ public final class Kit {
     private static boolean pegasusLooping(Context c) {
         if (isRunning(c, PEGASUS)) return false;
         File log = new File(c.getFilesDir(), "pegasus_starts");
-        long now = System.currentTimeMillis();
+        String boot = Settings.Global.getInt(c.getContentResolver(), Settings.Global.BOOT_COUNT, 0) + ":";
+        long now = SystemClock.elapsedRealtime();
         List<String> recent = new ArrayList<>();
         String old = read(log);
         if (old != null) {
             for (String s : old.split("\n")) {
+                s = s.trim();
+                if (!s.startsWith(boot)) continue;
                 try {
-                    if (now - Long.parseLong(s.trim()) < LOOP_WINDOW_MS) recent.add(s.trim());
+                    long age = now - Long.parseLong(s.substring(boot.length()));
+                    if (age >= 0 && age < LOOP_WINDOW_MS) recent.add(s);
                 } catch (NumberFormatException ignored) {
                 }
             }
         }
-        recent.add(Long.toString(now));
+        recent.add(boot + now);
         try {
             writeAtomic(log, String.join("\n", recent));
         } catch (IOException ignored) {
@@ -187,7 +193,7 @@ public final class Kit {
     }
 
     static void openHome(Context c) {
-        c.startActivity(new Intent(c, KitHomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        c.startActivity(new Intent(c, KitHomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 
     static void forceStop(Context c, String pkg) {

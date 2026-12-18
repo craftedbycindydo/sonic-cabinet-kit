@@ -1,0 +1,13 @@
+collection: Sega Master System
+shortname: mastersystem
+sort-by: 01
+extensions: sms, zip
+launch: am start
+  -n com.retroarch/.browser.retroactivity.RetroActivityFuture
+  -e ROM {file.path}
+  -e LIBRETRO /data/data/com.retroarch/cores/genesis_plus_gx_libretro_android.so
+  -e CONFIGFILE /storage/emulated/0/RetroArch/kit/retroarch.cfg
+  -e QUITFOCUS
+  --activity-clear-task
+  --activity-clear-top
+  --activity-no-history

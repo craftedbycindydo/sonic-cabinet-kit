@@ -19,15 +19,18 @@ Only tested on the Sonic cabinet.
 7. Upgrade question: YES (joystick, then blue)
 8. Wait for "All set" (about 10 min). Screen may go black or freeze. Don't touch it.
 
-## Update from 1.0
+## Update from 1.0 or 1.1
 
-Games, saves, BIOS and button changes stay. Don't copy the whole kit over your stick (on a Mac, "Replace" on a folder deletes what's in it). From the zip's `update-from-1.0` folder copy:
+New in 1.2: Master System and Atari 2600 tabs, and the game menu now opens after every restart.
 
-1. `mame2010_libretro_android.so` into `cabinet-kit/cores`
-2. `mame2010` folder into `ROMs`
-3. `kit.txt` into `cabinet-kit` (Replace)
+Games, saves, BIOS and button changes stay. Don't copy the whole kit over your stick (on a Mac, "Replace" on a folder deletes what's in it). From the zip's `update` folder copy:
 
-Cabinet on, plug in the stick, a short setup runs by itself.
+1. `SonicUpdate.state` to the top of the stick (Replace)
+2. The 2 files in `cores` into `cabinet-kit/cores`
+3. `kit.txt` and `arcade.version` into `cabinet-kit` (Replace)
+4. The 3 folders in `ROMs` into `ROMs`
+
+Cabinet off, plug in the stick, cabinet on. A short setup runs by itself.
 
 Buttons, folders, BIOS names, remaps and fixes: `README.txt` in the kit zip.
 
