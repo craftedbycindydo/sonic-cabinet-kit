@@ -12,7 +12,7 @@ SDK="${ANDROID_SDK:-$HOME/Library/Android/sdk}"
 BT="$SDK/build-tools/34.0.0"
 JAR="$SDK/platforms/android-30/android.jar"
 KEYS="${KEYS:-$ROOT/keys/platform}"
-ARCADE_VERSION=$(cat "$STICK_DIR/cabinet-kit/arcade.version" 2>/dev/null || echo 202612186)
+ARCADE_VERSION=$(cat "$STICK_DIR/cabinet-kit/arcade.version" 2>/dev/null || echo 202612187)
 BASE_SHA=423ff6a4238bb8acd38aba13339a3098a2c214ba969fd4966100f0adcc685f6c
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -56,9 +56,6 @@ perl -0pi -e 's#(<application )#<uses-permission android:name="com.cabinet.kit.I
 grep -q 'com.cabinet.kit.KitHomeActivity' "$M" || fail "KitHomeActivity was not added"
 grep -c 'android.intent.category.HOME' "$M" | grep -qx 1 || fail "expected exactly one HOME activity"
 grep -q 'com.cabinet.kit.MediaReceiver' "$M" || fail "MediaReceiver was not added"
-BG="$WORK/arc_dec/res/drawable-nodpi/local_sonic_bg.png"
-[ -f "$BG" ] || fail "missing $BG"
-cp "$ROOT/stick_template/pegasus-frontend/themes/oneup/assets/local_sonic_bg.png" "$BG"
 S="$WORK/arc_dec/res/values/styles.xml"
 [ -f "$S" ] || fail "missing $S"
 grep -q 'name="KitTheme"' "$S" || perl -0pi -e 's#</resources>#    <style name="KitTheme" parent="\@android:style/Theme.Black.NoTitleBar.Fullscreen">\n        <item name="android:windowDisablePreview">true</item>\n    </style>\n</resources>#' "$S"
