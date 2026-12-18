@@ -153,6 +153,7 @@ Open the "update" folder and copy:
 3. kit.txt, arcade.version and retroarch.cfg > into cabinet-kit
    on the stick (Replace)
 4. The 3 folders in "ROMs" > into ROMs on the stick
+5. theme.qml > into pegasus-frontend/themes/oneup on the stick (Replace)
 Then: cabinet OFF > plug in the stick > cabinet ON > short setup runs
 by itself (the Sonic menu restarts once) > "All set!".
 - New BIOS or games: just add them any time. No setup needed.

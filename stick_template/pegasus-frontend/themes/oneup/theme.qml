@@ -1,4 +1,4 @@
-import QtQuick 2.0
+import QtQuick 2.4
 import QtMultimedia 5.9
 
 FocusScope {
@@ -125,50 +125,86 @@ FocusScope {
         height: 48
         clip: true
 
+        function nameAt(d) {
+            var n = api.collections.count;
+            return n ? api.collections.get((root.collectionIndex + d + n) % n).name.toUpperCase() : "";
+        }
+
+        TextMetrics {
+            id: currentSize
+            text: current.text
+            font.pixelSize: 26
+            font.bold: true
+            font.italic: true
+        }
+
         Rectangle {
+            id: pill
             anchors.centerIn: parent
-            width: 340
+            width: Math.min(parent.width - 40, currentSize.advanceWidth + 64)
             height: 48
             radius: 24
             color: "#cc0b2a8c"
             border.color: "#ffcc00"
             border.width: 3
+            Behavior on width { NumberAnimation { duration: 150 } }
         }
 
-        PathView {
-            id: collectionStrip
-            anchors.fill: parent
-            model: api.collections
-            currentIndex: root.collectionIndex
-            interactive: false
-            pathItemCount: 3
-            preferredHighlightBegin: 0.5
-            preferredHighlightEnd: 0.5
-            highlightRangeMode: PathView.StrictlyEnforceRange
-            highlightMoveDuration: 220
-            path: Path {
-                startX: 0; startY: 24
-                PathAttribute { name: "fade"; value: 0.45 }
-                PathLine { x: 390; y: 24 }
-                PathAttribute { name: "fade"; value: 1.0 }
-                PathLine { x: 780; y: 24 }
-                PathAttribute { name: "fade"; value: 0.45 }
-            }
-            delegate: Text {
-                property bool current: PathView.isCurrentItem
-                width: 340
-                height: 48
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                text: modelData.name.toUpperCase()
-                opacity: PathView.fade
-                color: current ? "#ffcc00" : "#ffffff"
-                font.pixelSize: current ? 26 : 18
-                font.bold: true
-                font.italic: true
-                style: Text.Outline
-                styleColor: "#0b2a8c"
-            }
+        Text {
+            id: current
+            anchors.centerIn: pill
+            width: pill.width - 40
+            height: pill.height
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: header.nameAt(0)
+            color: "#ffcc00"
+            font.pixelSize: 26
+            font.bold: true
+            font.italic: true
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 14
+            style: Text.Outline
+            styleColor: "#0b2a8c"
+        }
+
+        Text {
+            anchors.right: pill.left
+            anchors.rightMargin: 20
+            anchors.verticalCenter: pill.verticalCenter
+            width: Math.max(0, pill.x - 20)
+            visible: api.collections.count > 2
+            horizontalAlignment: Text.AlignRight
+            text: header.nameAt(-1)
+            opacity: 0.8
+            color: "#ffffff"
+            font.pixelSize: 18
+            font.bold: true
+            font.italic: true
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 13
+            elide: Text.ElideLeft
+            style: Text.Outline
+            styleColor: "#0b2a8c"
+        }
+
+        Text {
+            anchors.left: pill.right
+            anchors.leftMargin: 20
+            anchors.verticalCenter: pill.verticalCenter
+            width: Math.max(0, header.width - pill.x - pill.width - 20)
+            visible: api.collections.count > 1
+            text: header.nameAt(1)
+            opacity: 0.8
+            color: "#ffffff"
+            font.pixelSize: 18
+            font.bold: true
+            font.italic: true
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 13
+            elide: Text.ElideRight
+            style: Text.Outline
+            styleColor: "#0b2a8c"
         }
     }
 

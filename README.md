@@ -29,6 +29,7 @@ Games, saves, BIOS and button changes stay. Don't copy the whole kit over your s
 2. The 2 files in `cores` into `cabinet-kit/cores`
 3. `kit.txt`, `arcade.version` and `retroarch.cfg` into `cabinet-kit` (Replace)
 4. The 3 folders in `ROMs` into `ROMs`
+5. `theme.qml` into `pegasus-frontend/themes/oneup` (Replace)
 
 Cabinet off, plug in the stick, cabinet on. A short setup runs by itself.
 
