@@ -12,7 +12,7 @@ SDK="${ANDROID_SDK:-$HOME/Library/Android/sdk}"
 BT="$SDK/build-tools/34.0.0"
 JAR="$SDK/platforms/android-30/android.jar"
 KEYS="${KEYS:-$ROOT/keys/platform}"
-ARCADE_VERSION=$(cat "$STICK_DIR/cabinet-kit/arcade.version" 2>/dev/null || echo 202612185)
+ARCADE_VERSION=$(cat "$STICK_DIR/cabinet-kit/arcade.version" 2>/dev/null || echo 202612186)
 BASE_SHA=423ff6a4238bb8acd38aba13339a3098a2c214ba969fd4966100f0adcc685f6c
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT

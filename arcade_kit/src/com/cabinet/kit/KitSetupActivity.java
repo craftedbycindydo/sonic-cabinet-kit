@@ -40,7 +40,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
@@ -57,6 +59,8 @@ public class KitSetupActivity extends Activity {
     private static final long RESTART_GRACE_MS = 20_000;
     private static final int FLAG_REVIEW_REQUIRED = 1 << 6;
     private static final File PEGASUS_CONFIG = new File("/storage/emulated/0/Android/data/" + Kit.PEGASUS + "/files/pegasus-frontend");
+    private static final File KIT_CONFIG = new File("/storage/emulated/0/RetroArch/kit/retroarch.cfg");
+    private static final String[] KIT_KEYS = {"input_menu_toggle_gamepad_combo"};
     private static final File RETROARCH_CONFIG = new File("/storage/emulated/0/Android/data/" + Kit.RETROARCH + "/files/retroarch.cfg");
     private static final File SHARED_PEGASUS_CONFIG = new File("/storage/emulated/0/pegasus-frontend");
     private static final int PANEL_DARK = 0xB3000000;
@@ -459,7 +463,28 @@ public class KitSetupActivity extends Activity {
         }
         if (startError[0] != null) return startError[0];
         if (importResult != RESULT_OK) return importError == null ? "RetroArch closed before finishing" : importError;
+        return applyKitKeys(new File(kit, "retroarch.cfg"));
+    }
+
+    private static String applyKitKeys(File template) throws IOException {
+        Map<String, String> wanted = new LinkedHashMap<>();
+        for (String row : Files.readAllLines(template.toPath(), StandardCharsets.UTF_8)) {
+            String key = configKey(row);
+            if (key != null && Arrays.asList(KIT_KEYS).contains(key)) wanted.put(key, row);
+        }
+        List<String> rows = new ArrayList<>();
+        for (String row : Files.readAllLines(KIT_CONFIG.toPath(), StandardCharsets.UTF_8)) {
+            String key = configKey(row);
+            rows.add(key != null && wanted.containsKey(key) ? wanted.remove(key) : row);
+        }
+        rows.addAll(wanted.values());
+        Kit.writeAtomic(KIT_CONFIG, String.join("\n", rows) + "\n");
         return null;
+    }
+
+    private static String configKey(String row) {
+        int eq = row.indexOf('=');
+        return eq > 0 ? row.substring(0, eq).trim() : null;
     }
 
     @Override
