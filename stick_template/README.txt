@@ -8,6 +8,7 @@ Have 1.0 or 1.1 already? Skip to UPDATING below.
 New in 1.2:
 - Master System and Atari 2600 tabs
 - Fix: game menu now opens after every restart
+- In a game, hold 1P for 2 seconds: menu with Resume, Restart and more
 
 
 QUICK START (5 steps)
@@ -27,6 +28,7 @@ BUTTONS
 - Change system: BLUE or 1P
 - Start (in game): 1P
 - Quit game: 2P twice
+- Restart or resume a game: hold 1P for 2 seconds, pick from the menu
 - Back to menu from anywhere: hold 1P + 2P for 3 seconds
 - Sonic games: pick "Sonic Arcade" in the menu
 
@@ -148,7 +150,8 @@ kit over your stick (on a Mac, "Replace" on a folder deletes what's in it).
 Open the "update" folder and copy:
 1. SonicUpdate.state > top of the stick (Replace)
 2. The 2 files in "cores" > into cabinet-kit/cores on the stick
-3. kit.txt and arcade.version > into cabinet-kit on the stick (Replace)
+3. kit.txt, arcade.version and retroarch.cfg > into cabinet-kit
+   on the stick (Replace)
 4. The 3 folders in "ROMs" > into ROMs on the stick
 Then: cabinet OFF > plug in the stick > cabinet ON > short setup runs
 by itself (the Sonic menu restarts once) > "All set!".

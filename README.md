@@ -21,13 +21,13 @@ Only tested on the Sonic cabinet.
 
 ## Update from 1.0 or 1.1
 
-New in 1.2: Master System and Atari 2600 tabs, and the game menu now opens after every restart.
+New in 1.2: Master System and Atari 2600 tabs, the game menu now opens after every restart, and holding 1P for 2 seconds in a game opens a menu to resume or restart it.
 
 Games, saves, BIOS and button changes stay. Don't copy the whole kit over your stick (on a Mac, "Replace" on a folder deletes what's in it). From the zip's `update` folder copy:
 
 1. `SonicUpdate.state` to the top of the stick (Replace)
 2. The 2 files in `cores` into `cabinet-kit/cores`
-3. `kit.txt` and `arcade.version` into `cabinet-kit` (Replace)
+3. `kit.txt`, `arcade.version` and `retroarch.cfg` into `cabinet-kit` (Replace)
 4. The 3 folders in `ROMs` into `ROMs`
 
 Cabinet off, plug in the stick, cabinet on. A short setup runs by itself.

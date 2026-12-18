@@ -57,13 +57,14 @@ public class KitSetupActivity extends Activity {
     private static final long RESTART_GRACE_MS = 20_000;
     private static final int FLAG_REVIEW_REQUIRED = 1 << 6;
     private static final File PEGASUS_CONFIG = new File("/storage/emulated/0/Android/data/" + Kit.PEGASUS + "/files/pegasus-frontend");
+    private static final File RETROARCH_CONFIG = new File("/storage/emulated/0/Android/data/" + Kit.RETROARCH + "/files/retroarch.cfg");
     private static final File SHARED_PEGASUS_CONFIG = new File("/storage/emulated/0/pegasus-frontend");
     private static final int PANEL_DARK = 0xB3000000;
     private static final int SONIC_YELLOW = 0xFFFFCC00;
     private static final int ART_HEIGHT = 960;
     private static final int ART_STRIP = 97;
     private static final long BIG_APP = 50L * 1024 * 1024;
-    private static final String CONTROLS = "Buttons\n•  Move: joystick\n•  Play: RED     Back: ORANGE\n•  Change system: BLUE or 1P\n•  Quit game: 2P twice\n•  Back to menu: hold 1P + 2P (3 sec)";
+    private static final String CONTROLS = "Buttons\n•  Move: joystick\n•  Play: RED     Back: ORANGE\n•  Change system: BLUE or 1P\n•  Quit game: 2P twice\n•  Game menu (restart, resume): hold 1P (2 sec)\n•  Back to menu: hold 1P + 2P (3 sec)";
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
 
     private LinearLayout list;
@@ -230,6 +231,7 @@ public class KitSetupActivity extends Activity {
             good = good && step("Checking apps", this::missingApps);
             good = good && step("Stick access", this::grant);
             good = good && step("Emulators + settings (slow)", this::importCores);
+            if (good) step("Game menu look", this::unpackMenu);
             good = good && step("Player 2", this::startBridge);
             good = good && step("Finding games", this::writeGameDirs);
             if (good) chooseTheme(kit);
@@ -467,6 +469,32 @@ public class KitSetupActivity extends Activity {
         importError = data == null ? null : data.getStringExtra("ERROR");
         CountDownLatch latch = importLatch;
         if (latch != null) latch.countDown();
+    }
+
+    private String unpackMenu() throws InterruptedException {
+        PackageInfo ra = installed(Kit.RETROARCH, 0);
+        if (ra == null) return "RetroArch missing";
+        String version = String.valueOf(ra.getLongVersionCode());
+        if (version.equals(menuVersion())) return null;
+        runOnUiThread(() -> startActivity(new Intent().setComponent(new ComponentName(Kit.RETROARCH, "com.retroarch.browser.mainmenu.MainMenuActivity"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+        for (int i = 0; i < 120 && !version.equals(menuVersion()); i++) Thread.sleep(1000);
+        Thread.sleep(2000);
+        runOnUiThread(() -> startActivity(new Intent(this, KitSetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+        Thread.sleep(1500);
+        Kit.forceStop(this, Kit.RETROARCH);
+        return version.equals(menuVersion()) ? null : "took too long";
+    }
+
+    private static String menuVersion() {
+        try {
+            for (String row : Files.readAllLines(RETROARCH_CONFIG.toPath(), StandardCharsets.UTF_8)) {
+                String[] p = row.split("=", 2);
+                if (p.length == 2 && p[0].trim().equals("bundle_assets_extract_last_version")) return p[1].trim().replace("\"", "");
+            }
+        } catch (IOException | RuntimeException ignored) {
+        }
+        return null;
     }
 
     private String startBridge() {
