@@ -10,7 +10,7 @@ Only tested on the Sonic cabinet.
 
 ## Install
 
-1. Download `sonic-cabinet-kit.zip` from [Releases](../../releases) and unzip it
+1. Download `sonic-cabinet-kit.zip` from the latest [Release](../../releases/latest) and unzip it
 2. Format a USB stick FAT32 (8 GB+, not exFAT)
 3. Copy everything from the unzipped folder to the top of the stick
 4. Have Team Encoder's `SonicCab` folder? Copy it to the top of the stick too
@@ -18,6 +18,16 @@ Only tested on the Sonic cabinet.
 6. Cabinet off, plug in the stick, cabinet on
 7. Upgrade question: YES (joystick, then blue)
 8. Wait for "All set" (about 10 min). Screen may go black or freeze. Don't touch it.
+
+## Update from 1.0
+
+Games, saves, BIOS and button changes stay. Don't copy the whole kit over your stick (on a Mac, "Replace" on a folder deletes what's in it). From the zip's `update-from-1.0` folder copy:
+
+1. `mame2010_libretro_android.so` into `cabinet-kit/cores`
+2. `mame2010` folder into `ROMs`
+3. `kit.txt` into `cabinet-kit` (Replace)
+
+Cabinet on, plug in the stick, a short setup runs by itself.
 
 Buttons, folders, BIOS names, remaps and fixes: `README.txt` in the kit zip.
 

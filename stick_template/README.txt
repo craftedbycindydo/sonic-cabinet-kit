@@ -1,19 +1,19 @@
-SONIC CABINET KIT
-=================
+SONIC CABINET KIT 1.1
+=====================
 Adds a game menu with lots of systems. Sonic games stay.
 Stick out = normal Sonic menu again.
 
+Have 1.0 already? Skip to UPDATING FROM 1.0 below.
 
-QUICK START (6 steps)
+
+QUICK START (5 steps)
 ---------------------
 1. Format a USB stick as FAT32 (8 GB+). Not exFAT.
 2. Copy everything from this folder to the TOP of the stick.
-3. Make SonicUpdate.state (see the GitHub page) and put it at the TOP
-   of the stick. Also copy SonicCab from Team Encoder's zip.
-4. Put games in ROMs/<system> (list below). Eject the stick safely.
-5. Cabinet OFF > plug in stick > cabinet ON > upgrade question > YES
+3. Put games in ROMs/<system> (list below). Eject the stick safely.
+4. Cabinet OFF > plug in stick > cabinet ON > upgrade question > YES
    (joystick to YES, press BLUE).
-6. Wait for "All set!" (5-10 min). Don't touch anything until then.
+5. Wait for "All set!" (5-10 min). Don't touch anything until then.
 
 
 BUTTONS
@@ -37,10 +37,17 @@ GAME FOLDERS
   ROMs/gba         Game Boy Advance       .gba
   ROMs/gb          Game Boy / Color       .gb .gbc
   ROMs/sega32x     32X                    .32x
-  ROMs/mame        Arcade (MAME)          .zip
+  ROMs/mame        Arcade (MAME 2003-Plus) .zip
+  ROMs/mame2010    Arcade (MAME 2010)     .zip
   ROMs/fbneo       Arcade (FBNeo)         .zip .7z
 - Don't delete metadata.pegasus.txt in each folder.
 - Keep arcade zips zipped.
+- Arcade game won't start? The zip must match the emulator version:
+    mame      MAME 2003-Plus (0.78) sets
+    mame2010  MAME 0.139 sets
+    fbneo     FBNeo sets
+  Try the same zip in another arcade folder. Old "1000s of games"
+  packs often have missing files and won't run anywhere.
 - Optional logo: ROMs/<system>/media/<game name>/logo.png
 
 
@@ -120,18 +127,24 @@ Edit text files on a computer:
   RetroArch/remaps/<emulator>/<game file name>.rmp   one game
   RetroArch/remaps/<emulator>/<emulator>.rmp         whole system
 - Emulator folders: Genesis Plus GX, Snes9x, FCEUmm, PCSX-ReARMed, Flycast,
-  mGBA, Gambatte, PicoDrive, MAME 2003-Plus, FinalBurn Neo
+  mGBA, Gambatte, PicoDrive, MAME 2003-Plus, MAME 2010, FinalBurn Neo
 - Line format:  input_player1_btn_b = "0"
 - Numbers: B=0 Y=1 Select=2 Start=3 Up=4 Down=5 Left=6 Right=7
            A=8 X=9 L=10 R=11 L2=12 R2=13 L3=14 R3=15  off=-1
 - Examples are already in RetroArch/remaps.
 
 
-UPDATING THE KIT
-----------------
-- Copy the new kit over the old one (keep ROMs and bios).
-- Plug in. If asked to upgrade > YES. A short setup runs.
-- New BIOS or games: just add them. Picked up next start.
+UPDATING FROM 1.0
+-----------------
+Your games, saves, BIOS and button changes stay. Don't copy the whole
+kit over your stick (on a Mac, "Replace" on a folder deletes what's in it).
+Copy just these 3 things from the "update-from-1.0" folder:
+1. mame2010_libretro_android.so > into cabinet-kit/cores on the stick
+2. mame2010 folder > into ROMs on the stick
+3. kit.txt > into cabinet-kit on the stick (Replace when asked)
+Then: cabinet ON > plug in the stick > short setup runs by itself
+(no upgrade question this time) > "All set!".
+- New BIOS or games: just add them any time. No setup needed.
 
 
 CREDITS
