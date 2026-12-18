@@ -9,6 +9,7 @@ New in 1.2:
 - Master System and Atari 2600 tabs
 - Fix: game menu now opens after every restart
 - In a game, hold 1P for 2 seconds: menu with Resume, Restart and more
+- New Sonic look for the game menu, with button help at the bottom
 
 
 QUICK START (5 steps)

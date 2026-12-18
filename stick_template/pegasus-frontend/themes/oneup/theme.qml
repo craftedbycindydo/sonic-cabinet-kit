@@ -13,6 +13,29 @@ FocusScope {
     property int perPage: 9
     property int page: Math.floor(gameIndex / perPage)
     property int pageCount: Math.max(1, Math.ceil(gameCount / perPage))
+    property var currentGame: gameCount ? collection.games.get(gameIndex) : null
+    property real s: Math.max(0.1, Math.min(width / 1280, height / 1024))
+    property real artW: Math.max(width, height * 4 / 3)
+    property real contentX: Math.min(artW * 0.31, width * 0.36)
+    property real contentW: width - contentX - 24 * s
+    property real footerH: height * 0.13
+    property real dash: 0
+    property real dashMax: 260 * s
+    property real rush: Math.min(1, Math.abs(dash) / dashMax)
+
+    function kick(k) {
+        dash = k * dashMax;
+        dashAnim.restart();
+    }
+
+    NumberAnimation {
+        id: dashAnim
+        target: root
+        property: "dash"
+        to: 0
+        duration: 200
+        easing.type: Easing.OutCubic
+    }
 
     function defaultCollection() {
         for (var i = 0; i < api.collections.count; i++)
@@ -62,7 +85,10 @@ FocusScope {
         }
         var p = (page + dir + pageCount) % pageCount;
         var target = p * perPage + row * cols + (dir > 0 ? 0 : cols - 1);
+        var before = page;
         moveTo(Math.min(target, gameCount - 1));
+        if (page !== before)
+            kick(dir * 0.5);
     }
 
     function moveV(dir) {
@@ -80,6 +106,7 @@ FocusScope {
         gameIndex = 0;
         save();
         sfxNav.play();
+        kick(dir);
     }
 
     function launch() {
@@ -114,15 +141,17 @@ FocusScope {
     Image {
         anchors.fill: parent
         source: "assets/local_sonic_bg.png"
-        fillMode: Image.Stretch
+        fillMode: Image.PreserveAspectCrop
+        horizontalAlignment: Image.AlignLeft
+        verticalAlignment: Image.AlignTop
     }
 
     Item {
         id: header
-        x: 500
-        y: 14
-        width: 780
-        height: 48
+        x: root.contentX
+        y: 14 * root.s
+        width: root.contentW
+        height: 48 * root.s
         clip: true
 
         function nameAt(d) {
@@ -133,7 +162,7 @@ FocusScope {
         TextMetrics {
             id: currentSize
             text: current.text
-            font.pixelSize: 26
+            font.pixelSize: 26 * root.s
             font.bold: true
             font.italic: true
         }
@@ -141,125 +170,203 @@ FocusScope {
         Rectangle {
             id: pill
             anchors.centerIn: parent
-            width: Math.min(parent.width - 40, currentSize.advanceWidth + 64)
-            height: 48
-            radius: 24
-            color: "#cc0b2a8c"
+            width: Math.min(parent.width - 40 * root.s, currentSize.advanceWidth + 64 * root.s)
+            height: parent.height
+            radius: height / 2
+            color: "#0b4ea0"
             border.color: "#ffcc00"
-            border.width: 3
+            border.width: 3 * root.s
             Behavior on width { NumberAnimation { duration: 150 } }
         }
 
         Text {
             id: current
             anchors.centerIn: pill
-            width: pill.width - 40
+            width: pill.width - 40 * root.s
             height: pill.height
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: header.nameAt(0)
             color: "#ffcc00"
-            font.pixelSize: 26
+            font.pixelSize: 26 * root.s
             font.bold: true
             font.italic: true
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 14
-            style: Text.Outline
-            styleColor: "#0b2a8c"
+            minimumPixelSize: 14 * root.s
         }
 
         Text {
             anchors.right: pill.left
-            anchors.rightMargin: 20
+            anchors.rightMargin: 20 * root.s
             anchors.verticalCenter: pill.verticalCenter
-            width: Math.max(0, pill.x - 20)
+            width: Math.max(0, pill.x - 20 * root.s)
             visible: api.collections.count > 2
             horizontalAlignment: Text.AlignRight
             text: header.nameAt(-1)
             opacity: 0.8
             color: "#ffffff"
-            font.pixelSize: 18
+            font.pixelSize: 18 * root.s
             font.bold: true
             font.italic: true
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 13
+            minimumPixelSize: 13 * root.s
             elide: Text.ElideLeft
             style: Text.Outline
-            styleColor: "#0b2a8c"
+            styleColor: "#0b4ea0"
         }
 
         Text {
             anchors.left: pill.right
-            anchors.leftMargin: 20
+            anchors.leftMargin: 20 * root.s
             anchors.verticalCenter: pill.verticalCenter
-            width: Math.max(0, header.width - pill.x - pill.width - 20)
+            width: Math.max(0, header.width - pill.x - pill.width - 20 * root.s)
             visible: api.collections.count > 1
             text: header.nameAt(1)
             opacity: 0.8
             color: "#ffffff"
-            font.pixelSize: 18
+            font.pixelSize: 18 * root.s
             font.bold: true
             font.italic: true
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 13
+            minimumPixelSize: 13 * root.s
             elide: Text.ElideRight
             style: Text.Outline
-            styleColor: "#0b2a8c"
+            styleColor: "#0b4ea0"
         }
     }
 
-    Grid {
-        id: grid
-        x: 380
-        y: 78
-        columns: cols
+    Item {
+        id: stage
+        x: root.contentX
+        y: 72 * root.s
+        width: root.width - root.contentX
+        height: root.height - root.footerH - 156 * root.s
+        clip: true
+
         Repeater {
-            model: perPage
-            Item {
-                property int idx: page * perPage + index
-                property var game: idx < gameCount ? collection.games.get(idx) : null
-                property bool selected: idx === gameIndex
-                width: 296
-                height: 254
-                visible: game !== null
+            model: 5
+            Rectangle {
+                visible: root.rush > 0
+                opacity: root.rush * 0.85
+                color: "#ffffff"
+                width: root.contentW * (0.2 + (index * 3) % 5 * 0.07)
+                height: (3 + index % 2 * 2) * root.s
+                radius: height / 2
+                x: root.contentW * ((index * 4) % 7) / 9 + root.dash * (1.2 + index * 0.3)
+                y: stage.height * (0.1 + index * 0.2)
+            }
+        }
 
-                Image {
-                    anchors.centerIn: parent
-                    width: 248
-                    height: 248
-                    source: "assets/local_icon_select_border.png"
-                    visible: selected
-                }
+        Grid {
+            id: grid
+            width: root.contentW
+            columns: cols
+            opacity: 1 - root.rush * 0.7
+            transform: Translate { x: root.dash }
+
+            Repeater {
+                model: perPage
                 Item {
-                    anchors.centerIn: parent
-                    width: parent.width * 0.88
-                    height: parent.height * 0.6
-                    scale: selected ? 1.12 : 1.0
-                    Behavior on scale { NumberAnimation { duration: 120 } }
+                    id: cell
+                    property int idx: page * perPage + index
+                    property var game: idx < gameCount ? collection.games.get(idx) : null
+                    property bool selected: idx === gameIndex
+                    width: grid.width / cols
+                    height: stage.height * cols / perPage
+                    visible: game !== null
+                    onSelectedChanged: if (selected) flipAnim.restart()
 
-                    Image {
-                        id: logo
-                        anchors.fill: parent
-                        source: game ? game.assets.logo : ""
-                        sourceSize.width: 512
-                        fillMode: Image.PreserveAspectFit
-                        asynchronous: true
+                    NumberAnimation {
+                        id: flipAnim
+                        target: flip
+                        property: "angle"
+                        from: 180
+                        to: 360
+                        duration: 240
+                        easing.type: Easing.OutCubic
                     }
-                    Text {
-                        anchors.fill: parent
-                        visible: logo.source == "" || logo.status === Image.Error
-                        text: game ? game.title : ""
-                        color: "#0b2a8c"
-                        style: Text.Outline
-                        styleColor: "#ffcc00"
-                        font.pixelSize: 40
-                        font.bold: true
-                        font.italic: true
-                        wrapMode: Text.WordWrap
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        fontSizeMode: Text.Fit
-                        minimumPixelSize: 18
+
+                    Item {
+                        id: ring
+                        anchors.centerIn: parent
+                        width: Math.min(cell.width, cell.height) * 0.98
+                        height: width
+                        opacity: cell.selected ? 1 : 0
+                        scale: cell.selected ? 1 : 0.7
+                        visible: opacity > 0
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+                        transform: Rotation {
+                            id: flip
+                            origin.x: ring.width / 2
+                            origin.y: ring.height / 2
+                            axis { x: 0; y: 1; z: 0 }
+                        }
+
+                        Image {
+                            anchors.fill: parent
+                            source: "assets/local_icon_select_border.png"
+                        }
+                        Item {
+                            id: orbit
+                            anchors.fill: parent
+                            RotationAnimation on rotation {
+                                from: 0
+                                to: 360
+                                duration: 2400
+                                loops: Animation.Infinite
+                                running: cell.selected
+                            }
+                            Rectangle {
+                                x: (orbit.width - width) / 2
+                                y: orbit.height * 0.117 - height / 2
+                                width: 30 * root.s
+                                height: 4 * root.s
+                                radius: height / 2
+                                color: "#ffffff"
+                            }
+                            Rectangle {
+                                x: (orbit.width - width) / 2
+                                y: orbit.height * 0.117 - height / 2
+                                width: 4 * root.s
+                                height: 30 * root.s
+                                radius: width / 2
+                                color: "#ffffff"
+                            }
+                        }
+                    }
+
+                    Item {
+                        anchors.centerIn: parent
+                        width: parent.width * 0.86
+                        height: parent.height * 0.6
+                        scale: cell.selected ? 1.12 : 1.0
+                        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 2.5 } }
+
+                        Image {
+                            id: logo
+                            anchors.fill: parent
+                            source: cell.game ? cell.game.assets.logo : ""
+                            sourceSize.width: 512
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                        }
+                        Text {
+                            anchors.fill: parent
+                            visible: logo.source == "" || logo.status === Image.Error
+                            text: cell.game ? cell.game.title : ""
+                            color: "#0b4ea0"
+                            style: Text.Outline
+                            styleColor: "#ffcc00"
+                            font.pixelSize: 40 * root.s
+                            font.bold: true
+                            font.italic: true
+                            wrapMode: Text.WordWrap
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            fontSizeMode: Text.Fit
+                            minimumPixelSize: 18 * root.s
+                        }
                     }
                 }
             }
@@ -267,15 +374,118 @@ FocusScope {
     }
 
     Row {
-        anchors.horizontalCenter: grid.horizontalCenter
-        y: 852
-        spacing: 6
+        x: root.contentX + (root.contentW - width) / 2
+        y: stage.y + stage.height + 4 * root.s
+        spacing: 6 * root.s
+        visible: pageCount > 1
         Repeater {
             model: pageCount
             Image {
-                width: 24
-                height: 24
+                width: 20 * root.s
+                height: width
                 source: index === page ? "assets/page_dot_on.png" : "assets/page_dot_off.png"
+            }
+        }
+    }
+
+    Text {
+        id: meta
+        anchors.right: parent.right
+        anchors.rightMargin: 36 * root.s
+        anchors.verticalCenter: title.verticalCenter
+        text: (root.collection ? root.collection.name.toUpperCase() + "  ·  " : "") + (gameCount ? (gameIndex + 1) + " / " + gameCount : "NO GAMES")
+        color: "#ffffff"
+        font.pixelSize: 18 * root.s
+        font.bold: true
+        font.italic: true
+        style: Text.Outline
+        styleColor: "#0b4ea0"
+    }
+
+    Text {
+        id: title
+        x: root.contentX + 12 * root.s
+        y: stage.y + stage.height + 30 * root.s
+        width: meta.x - x - 24 * root.s
+        height: 44 * root.s
+        verticalAlignment: Text.AlignVCenter
+        text: root.currentGame ? root.currentGame.title.toUpperCase() : ""
+        color: "#ffcc00"
+        font.pixelSize: 28 * root.s
+        font.bold: true
+        font.italic: true
+        elide: Text.ElideRight
+        style: Text.Outline
+        styleColor: "#0b4ea0"
+    }
+
+    Rectangle {
+        id: footer
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: root.footerH
+        color: "#fbb023"
+
+        Rectangle {
+            width: parent.width
+            height: 6 * root.s
+            color: "#0b4ea0"
+        }
+
+        Column {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: 3 * root.s
+            spacing: 10 * root.s
+
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 44 * root.s
+                Repeater {
+                    model: [
+                        { b: ["#e2231a"], t: "PLAY" },
+                        { b: ["#f47b20"], t: "BACK" },
+                        { b: ["#007dc5", "#ffffff"], t: "CHANGE SYSTEM" }
+                    ]
+                    Row {
+                        property string label: modelData.t
+                        spacing: 10 * root.s
+                        Repeater {
+                            model: modelData.b
+                            Rectangle {
+                                width: 36 * root.s
+                                height: width
+                                radius: width / 2
+                                color: modelData
+                                border.color: "#ffffff"
+                                border.width: 3 * root.s
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: modelData === "#ffffff"
+                                    text: "1P"
+                                    color: "#0b4ea0"
+                                    font.pixelSize: 16 * root.s
+                                    font.bold: true
+                                }
+                            }
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: label
+                            color: "#0b4ea0"
+                            font.pixelSize: 24 * root.s
+                            font.bold: true
+                            font.italic: true
+                        }
+                    }
+                }
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "HOLD 1P IN GAME = MENU (RESUME / RESTART)"
+                color: "#0b4ea0"
+                font.pixelSize: 18 * root.s
+                font.bold: true
             }
         }
     }
