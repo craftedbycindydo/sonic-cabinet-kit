@@ -93,11 +93,16 @@ FocusScope {
 
     function moveV(dir) {
         var slot = gameIndex % perPage;
-        var target = page * perPage + (slot + (dir > 0 ? cols : perPage - cols)) % perPage;
-        if (target < gameCount)
-            moveTo(target);
-        else
-            sfxNav.play();
+        var step = dir > 0 ? cols : perPage - cols;
+        for (var i = 0; i < perPage / cols; i++) {
+            slot = (slot + step) % perPage;
+            var target = page * perPage + slot;
+            if (target < gameCount && target !== gameIndex) {
+                moveTo(target);
+                return;
+            }
+        }
+        sfxNav.play();
     }
 
     function switchCollection(dir) {
@@ -377,7 +382,7 @@ FocusScope {
         x: root.contentX + (root.contentW - width) / 2
         y: stage.y + stage.height + 4 * root.s
         spacing: 6 * root.s
-        visible: pageCount > 1
+        visible: pageCount > 1 && pageCount * 26 * root.s <= root.contentW
         Repeater {
             model: pageCount
             Image {

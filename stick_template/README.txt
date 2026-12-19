@@ -1,9 +1,15 @@
-SONIC CABINET KIT 1.2
+SONIC CABINET KIT 1.3
 =====================
 Adds a game menu with lots of systems. Sonic games stay.
 Stick out = normal Sonic menu again.
 
-Have 1.0 or 1.1 already? Skip to UPDATING below.
+Have 1.0, 1.1 or 1.2 already? Skip to UPDATING below.
+
+New in 1.3:
+- Menu buttons fixed: RED plays, BLUE or 1P changes system
+- 2P is only Player 2's start/coin now (no more quitting by mistake)
+- Android apps tab hidden
+- Setup no longer loops if an update fails
 
 New in 1.2:
 - Master System and Atari 2600 tabs
@@ -28,9 +34,8 @@ BUTTONS
 - Play: RED          Back: ORANGE
 - Change system: BLUE or 1P
 - Start (in game): 1P
-- Quit game: 2P twice
-- Restart or resume a game: hold 1P for 2 seconds, pick from the menu
-- Back to menu from anywhere: hold 1P + 2P for 3 seconds
+- Restart, resume or quit a game: hold 1P for 2 seconds, pick from the menu
+- Quit game or back to menu from anywhere: hold 1P + 2P for 3 seconds
 - Sonic games: pick "Sonic Arcade" in the menu
 
 
@@ -144,8 +149,8 @@ Edit text files on a computer:
 - Examples are already in RetroArch/remaps.
 
 
-UPDATING (from 1.0 or 1.1)
---------------------------
+UPDATING (from 1.0, 1.1 or 1.2)
+-------------------------------
 Your games, saves, BIOS and button changes stay. Don't copy the whole
 kit over your stick (on a Mac, "Replace" on a folder deletes what's in it).
 Open the "update" folder and copy:

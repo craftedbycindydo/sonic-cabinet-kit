@@ -4,12 +4,15 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.SystemClock;
 
 import java.io.File;
 
 public class MediaReceiver extends BroadcastReceiver {
     private static final long DEBOUNCE_MS = 5_000;
+    private static final long BOOT_MOUNT_MS = 120_000;
     private static long lastRemoval;
+    private static volatile boolean unpluggedSinceBoot;
 
     @Override
     public void onReceive(Context c, Intent intent) {
@@ -24,10 +27,11 @@ public class MediaReceiver extends BroadcastReceiver {
             String uuid = new File(data.getPath()).getName();
             if (Intent.ACTION_MEDIA_MOUNTED.equals(action)) {
                 if (!Kit.hasKit(new File("/storage", uuid))) return;
-                Kit.failedMarker(c).delete();
+                if (unpluggedSinceBoot || SystemClock.elapsedRealtime() > BOOT_MOUNT_MS) Kit.failedMarker(c).delete();
                 Kit.openHome(c);
                 return;
             }
+            unpluggedSinceBoot = true;
             if (!uuid.equals(Kit.markedStick(c))) return;
             long now = System.currentTimeMillis();
             if (now - lastRemoval < DEBOUNCE_MS) return;

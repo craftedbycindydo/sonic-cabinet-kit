@@ -19,7 +19,9 @@ Only tested on the Sonic cabinet.
 7. Upgrade question: YES (joystick, then blue)
 8. Wait for "All set" (about 10 min). Screen may go black or freeze. Don't touch it.
 
-## Update from 1.0 or 1.1
+## Update from 1.0, 1.1 or 1.2
+
+New in 1.3: RED plays and BLUE or 1P changes system in the menu, 2P is only Player 2's start/coin (quit with 1P + 2P held 3 sec, or from the hold-1P menu), the Android apps tab is hidden, and a failed update no longer loops.
 
 New in 1.2: Master System and Atari 2600 tabs, the game menu now opens after every restart, and holding 1P for 2 seconds in a game opens a menu to resume or restart it. The game menu also has a new Sonic look.
 

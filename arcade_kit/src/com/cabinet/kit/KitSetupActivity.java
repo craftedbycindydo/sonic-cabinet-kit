@@ -60,7 +60,18 @@ public class KitSetupActivity extends Activity {
     private static final int FLAG_REVIEW_REQUIRED = 1 << 6;
     private static final File PEGASUS_CONFIG = new File("/storage/emulated/0/Android/data/" + Kit.PEGASUS + "/files/pegasus-frontend");
     private static final File KIT_CONFIG = new File("/storage/emulated/0/RetroArch/kit/retroarch.cfg");
-    private static final String[] KIT_KEYS = {"input_menu_toggle_gamepad_combo"};
+    private static final String[] KIT_KEYS = {"input_menu_toggle_gamepad_combo", "input_quit_gamepad_combo", "input_exit_emulator_btn", "quit_on_close_content"};
+    private static final String[] PEGASUS_SETTINGS = {
+            "keys.accept: Return,Enter,GamepadX",
+            "keys.cancel: Esc,Backspace,GamepadB",
+            "keys.prev-page: Q,A,GamepadL1,GamepadA",
+            "keys.next-page: E,D,GamepadR1,GamepadStart",
+            "keys.page-up: PgUp",
+            "keys.page-down: PgDown",
+            "keys.filters: F,GamepadY",
+            "keys.details: I",
+            "keys.menu: F1",
+            "providers.androidapps.enabled: false"};
     private static final File RETROARCH_CONFIG = new File("/storage/emulated/0/Android/data/" + Kit.RETROARCH + "/files/retroarch.cfg");
     private static final File SHARED_PEGASUS_CONFIG = new File("/storage/emulated/0/pegasus-frontend");
     private static final int PANEL_DARK = 0xB3000000;
@@ -68,7 +79,7 @@ public class KitSetupActivity extends Activity {
     private static final int ART_HEIGHT = 960;
     private static final int ART_STRIP = 97;
     private static final long BIG_APP = 50L * 1024 * 1024;
-    private static final String CONTROLS = "Buttons\n•  Move: joystick\n•  Play: RED     Back: ORANGE\n•  Change system: BLUE or 1P\n•  Quit game: 2P twice\n•  Game menu (restart, resume): hold 1P (2 sec)\n•  Back to menu: hold 1P + 2P (3 sec)";
+    private static final String CONTROLS = "Buttons\n•  Move: joystick\n•  Play: RED     Back: ORANGE\n•  Change system: BLUE or 1P\n•  Game menu (restart, resume, quit): hold 1P (2 sec)\n•  Quit game, back to menu: hold 1P + 2P (3 sec)";
     private static final AtomicBoolean RUNNING = new AtomicBoolean();
 
     private LinearLayout list;
@@ -238,7 +249,9 @@ public class KitSetupActivity extends Activity {
             if (good) step("Game menu look", this::unpackMenu);
             good = good && step("Player 2", this::startBridge);
             good = good && step("Finding games", this::writeGameDirs);
+            if (good) menuButtons();
             if (good) chooseTheme(kit);
+            if (good) Kit.forceStop(this, Kit.PEGASUS);
             if (good) checkBios(kit);
             good = good && step("Saving", () -> saveMarker(kitId));
         } catch (Throwable e) {
@@ -313,11 +326,15 @@ public class KitSetupActivity extends Activity {
             apk.delete();
             return "SonicUpdate.state does not match this kit. Copy the kit again.";
         }
-        restarting = true;
-        String err = commit(apk);
-        apk.delete();
-        if (err != null) restarting = false;
-        return err;
+        boolean installed = false;
+        try {
+            String err = commit(apk);
+            installed = err == null;
+            return err;
+        } finally {
+            apk.delete();
+            restarting = installed;
+        }
     }
 
     private String savesAtRisk(String pkg) {
@@ -558,18 +575,33 @@ public class KitSetupActivity extends Activity {
             return;
         }
         try {
-            File settings = new File(PEGASUS_CONFIG, "settings.txt");
-            List<String> rows = new ArrayList<>();
-            if (settings.isFile()) {
-                for (String row : Files.readAllLines(settings.toPath(), StandardCharsets.UTF_8)) {
-                    if (!row.trim().startsWith("general.theme:")) rows.add(row);
-                }
-            }
-            rows.add("general.theme: " + dir.getAbsolutePath() + "/");
-            writePegasusFile("settings.txt", String.join("\n", rows) + "\n");
+            setPegasusSettings(Arrays.asList("general.theme: " + dir.getAbsolutePath() + "/"));
         } catch (IOException e) {
             line("!  Theme not set (pick it in menu settings)", Color.YELLOW);
         }
+    }
+
+    private void menuButtons() {
+        try {
+            setPegasusSettings(Arrays.asList(PEGASUS_SETTINGS));
+        } catch (IOException e) {
+            line("!  Menu buttons not set", Color.YELLOW);
+        }
+    }
+
+    private void setPegasusSettings(List<String> values) throws IOException {
+        Map<String, String> wanted = new LinkedHashMap<>();
+        for (String v : values) wanted.put(v.substring(0, v.indexOf(':')).trim(), v);
+        File settings = new File(PEGASUS_CONFIG, "settings.txt");
+        List<String> rows = new ArrayList<>();
+        if (settings.isFile()) {
+            for (String row : Files.readAllLines(settings.toPath(), StandardCharsets.UTF_8)) {
+                int colon = row.indexOf(':');
+                if (colon <= 0 || !wanted.containsKey(row.substring(0, colon).trim())) rows.add(row);
+            }
+        }
+        rows.addAll(wanted.values());
+        writePegasusFile("settings.txt", String.join("\n", rows) + "\n");
     }
 
     private void checkBios(File kit) {
