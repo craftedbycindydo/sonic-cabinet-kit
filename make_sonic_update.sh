@@ -12,7 +12,7 @@ SDK="${ANDROID_SDK:-$HOME/Library/Android/sdk}"
 BT="$SDK/build-tools/34.0.0"
 JAR="$SDK/platforms/android-30/android.jar"
 KEYS="${KEYS:-$ROOT/keys/platform}"
-ARCADE_VERSION=$(cat "$STICK_DIR/cabinet-kit/arcade.version" 2>/dev/null || echo 202612191)
+ARCADE_VERSION=$(cat "$STICK_DIR/cabinet-kit/arcade.version" 2>/dev/null || echo 202612192)
 BASE_SHA=423ff6a4238bb8acd38aba13339a3098a2c214ba969fd4966100f0adcc685f6c
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -46,6 +46,10 @@ dex arcade "$ROOT/arcade_kit/src"
 java "$ROOT/tools/UpdateCrypt.java" decrypt "$BASE_STATE" "$WORK/base.apk"
 unzip -tq "$WORK/base.apk" >/dev/null || fail "base update did not decrypt to a valid apk"
 apktool d -f -s -o "$WORK/arc_dec" "$WORK/base.apk" >/dev/null
+BG="$WORK/arc_dec/res/drawable-nodpi/local_sonic_bg.png"
+[ -f "$BG" ] || fail "missing $BG"
+cp "$BG" "$WORK/arc_dec/res/drawable-nodpi/kit_setup_bg.png"
+cp "$ROOT/stick_template/pegasus-frontend/themes/oneup/assets/local_sonic_bg.png" "$BG"
 [ ! -e "$WORK/arc_dec/classes2.dex" ] || fail "1UP app already has classes2.dex"
 cp "$WORK/arcade/dex/classes.dex" "$WORK/arc_dec/classes2.dex"
 M="$WORK/arc_dec/AndroidManifest.xml"
@@ -64,6 +68,7 @@ OLD_VERSION=$(sed -n 's/^  versionCode: //p' "$WORK/arc_dec/apktool.yml" | tr -d
 perl -pi -e "s/^  versionCode: .*/  versionCode: $ARCADE_VERSION/; s/^  versionName: (.*)/  versionName: \$1-kit/" "$WORK/arc_dec/apktool.yml"
 apktool b -o "$WORK/arc_unsigned.apk" "$WORK/arc_dec" >/dev/null
 sign "$WORK/arc_unsigned.apk" "$WORK/arcade-kit.apk" "$KEYS" platform
+unzip -l "$WORK/arcade-kit.apk" | grep -q "kit_setup_bg.png" || fail "setup image missing"
 "$BT/aapt2" dump badging "$WORK/arcade-kit.apk" | grep -q "versionCode='$ARCADE_VERSION'" || fail "version not applied"
 
 java "$ROOT/tools/UpdateCrypt.java" encrypt "$WORK/arcade-kit.apk" "$WORK/SonicUpdate.state"

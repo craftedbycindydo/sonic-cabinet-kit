@@ -114,7 +114,7 @@ public class KitSetupActivity extends Activity {
     private View buildScreen() {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
-        int bg = getResources().getIdentifier("local_sonic_bg", "drawable", getPackageName());
+        int bg = getResources().getIdentifier("kit_setup_bg", "drawable", getPackageName());
         if (bg != 0) {
             ImageView art = new ImageView(this);
             art.setScaleType(ImageView.ScaleType.FIT_XY);

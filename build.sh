@@ -13,7 +13,7 @@ RETROARCH_APK="${RETROARCH_APK:-$HOME/Downloads/cabinet_retroarch_drive/RetroArc
 PEGASUS_APK="${PEGASUS_APK:-$HOME/Downloads/cabinet_retroarch_drive/pegasus-fe_alpha16-82-gc3462e68_android.apk}"
 P2BRIDGE_APK="${P2BRIDGE_APK:-$ROOT/p2bridge/p2bridge.apk}"
 CORES_DIR="${CORES_DIR:-$HOME/Downloads/cabinet_retroarch_drive/cores}"
-ARCADE_VERSION="${ARCADE_VERSION:-202612191}"
+ARCADE_VERSION="${ARCADE_VERSION:-202612192}"
 OUT="${OUT:-$ROOT/out}"
 WORK="$OUT/work"
 
