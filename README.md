@@ -8,6 +8,8 @@ RetroArch + Pegasus + Player 2 on the Arcade1Up Sonic cabinet, installed from on
 
 Only tested on the Sonic cabinet.
 
+Questions or help: [Telegram group](https://t.me/+SG1nSfdd3CMzMzVh)
+
 ## Install
 
 1. Download `sonic-cabinet-kit.zip` from the latest [Release](../../releases/latest) and unzip it
